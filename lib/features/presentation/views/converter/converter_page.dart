@@ -1,6 +1,3 @@
-// imports: decimal, material, flutter_bloc, conversion entity,
-// base_state, converter_bloc, converter_event, converter_state
-
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -19,6 +16,9 @@ class ConverterPage extends StatefulWidget {
 }
 
 class _ConverterPageState extends State<ConverterPage> {
+  Currency from = Currency.USD;
+  Currency to = Currency.EUR;
+
   final amountController = TextEditingController();
 
   @override
@@ -30,9 +30,10 @@ class _ConverterPageState extends State<ConverterPage> {
   void _onConvertPressed() {
     final amount = Decimal.tryParse(amountController.text);
     if (amount == null) return;
+    if (from == to) return;
 
     context.read<ConverterBloc>().add(
-      ConvertRequestedEvent(from: Currency.USD, to: Currency.EUR, amount: amount),
+      ConvertRequestedEvent(from: from, to: to, amount: amount),
     );
   }
 
@@ -44,10 +45,42 @@ class _ConverterPageState extends State<ConverterPage> {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
+            Row(
+              children: [
+                DropdownButton<Currency>(
+                  value: from,
+                  items: Currency.values
+                      .map(
+                        (c) => DropdownMenuItem(value: c, child: Text(c.name)),
+                      )
+                      .toList(),
+                  onChanged: (value) {
+                    if (value == null) return;
+                    setState(() => from = value);
+                  },
+                ),
+                const SizedBox(width: 16),
+                DropdownButton<Currency>(
+                  value: to,
+                  items: Currency.values
+                      .map(
+                        (c) => DropdownMenuItem(value: c, child: Text(c.name)),
+                      )
+                      .toList(),
+                  onChanged: (value) {
+                    if (value == null) return;
+                    setState(() => to = value);
+                  },
+                ),
+              ],
+            ),
             TextField(
               controller: amountController,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(labelText: 'Amount in USD'),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+
+              decoration: InputDecoration(labelText: 'Amount in ${from.name}'),
             ),
             const SizedBox(height: 16),
             ElevatedButton(
@@ -58,8 +91,16 @@ class _ConverterPageState extends State<ConverterPage> {
             BlocBuilder<ConverterBloc, BaseState<ConverterState>>(
               builder: (context, state) => switch (state) {
                 APILoadingState() => const CircularProgressIndicator(),
-                ConverterSuccessState() => Text('${state.conversion.result} EUR'),
-
+                ConverterSuccessState() => Column(
+                  children: [
+                    Text(
+                      '${state.conversion.result} ${state.conversion.to.name}',
+                    ),
+                    Text(
+                      'Rate from ${state.conversion.rateDate.toString().split(' ').first}',
+                    ),
+                  ],
+                ),
                 ConnectionFailureState() => Text(state.error),
                 ServerFailureState() => Text(state.error),
                 _ => const Text('Enter an amount'),
