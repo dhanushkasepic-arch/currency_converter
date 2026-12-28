@@ -1,17 +1,17 @@
 import 'package:dio/dio.dart';
 
-import '../../../../core/error/exceptions.dart';
+import '../../../error/exceptions.dart';
 import '../../domain/entities/conversion.dart';
-import '../models/conversion_model.dart';
+import '../models/responses/conversion_model.dart';
 
-abstract class RatesRemoteDataSource {
+abstract class RemoteDataSource {
   Future<ConversionModel> getRate({required Currency from, required Currency to});
   //only needs to know from which currency to which currency for the request
 }
 
-class RatesRemoteDataSourceImpl implements RatesRemoteDataSource {
+class RemoteDataSourceImpl implements RemoteDataSource {
   final Dio dio;
-  const RatesRemoteDataSourceImpl(this.dio); //needs dio provided
+  const RemoteDataSourceImpl(this.dio); //needs dio provided
 
 
   @override

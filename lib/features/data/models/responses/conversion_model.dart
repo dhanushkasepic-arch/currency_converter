@@ -1,5 +1,5 @@
 import 'package:decimal/decimal.dart';
-import '../../domain/entities/conversion.dart';
+import '../../../domain/entities/conversion.dart';
 
 class ConversionModel {
   final Currency from;

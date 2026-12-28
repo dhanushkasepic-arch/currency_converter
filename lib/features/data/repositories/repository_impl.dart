@@ -1,16 +1,16 @@
 import 'package:decimal/decimal.dart';
 import 'package:fpdart/fpdart.dart';
 
-import '../../../../core/error/exceptions.dart';
-import '../../../../core/error/failures.dart';
+import '../../../error/exceptions.dart';
+import '../../../error/failures.dart';
 import '../../domain/entities/conversion.dart';
-import '../../domain/repositories/rates_repository.dart';
-import '../datasources/rates_remote_data_source.dart';
+import '../../domain/repositories/repository.dart';
+import '../datasources/remote_data_source.dart';
 
-class RatesRepositoryImpl implements RatesRepository {
-  final RatesRemoteDataSource remoteDataSource;
+class RepositoryImpl implements Repository {
+  final RemoteDataSource remoteDataSource;
 
-  const RatesRepositoryImpl(this.remoteDataSource);
+  const RepositoryImpl(this.remoteDataSource);
 
   @override
   Future<Either<Failure, Conversion>> convert({
